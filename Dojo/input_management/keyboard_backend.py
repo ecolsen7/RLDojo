@@ -65,6 +65,11 @@ def key_name(key):
     return None
 
 
+def hotkey_name(name):
+    """The name hotkeys are matched by: letters ignore case, other names are unchanged."""
+    return name.lower() if len(name) == 1 else name
+
+
 def matches_rocket_league(wm_class, title):
     wm_class, title = (wm_class or "").lower(), (title or "").lower()
     return any(h in wm_class for h in RL_CLASS_HINTS) or any(h in title for h in RL_TITLE_HINTS)
@@ -106,7 +111,7 @@ class XwaylandKeyboard:
     def add_hotkey(self, hotkey, callback, suppress=False):
         handle = _Handle()
         with self._lock:
-            self._hotkeys.setdefault(hotkey, []).append((handle, callback))
+            self._hotkeys.setdefault(hotkey_name(hotkey), []).append((handle, callback))
             self._ensure_listener_locked()
         return handle
 
@@ -176,6 +181,7 @@ class XwaylandKeyboard:
         name = key_name(key)
         if name is None or not self._focus_allows():
             return
+        name = hotkey_name(name)
         with self._lock:
             if self._listener is None:  # stopped; a late event from the old thread
                 return

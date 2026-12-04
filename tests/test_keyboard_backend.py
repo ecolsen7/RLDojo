@@ -154,6 +154,25 @@ def test_shifted_char_matches_its_own_hotkey(kb, factory):
     assert calls == ["_", "-"]
 
 
+def test_letter_hotkey_fires_for_the_uppercase_letter(kb, factory):
+    """Shift or Caps Lock must not stop the menu key from working."""
+    calls = []
+    kb.add_hotkey("m", lambda: calls.append("m"))
+    factory.press(char("M"))
+    assert calls == ["m"]
+
+
+def test_binding_saved_with_an_uppercase_letter_fires_for_either_case(kb, factory):
+    calls = []
+    handle = kb.add_hotkey("R", lambda: calls.append("r"))
+    factory.press(char("r"))
+    factory.press(char("R"))
+    assert calls == ["r", "r"]
+    assert kb.remove_hotkey(handle) is True
+    factory.press(char("r"))
+    assert calls == ["r", "r"]
+
+
 # --------------------------------------------------------------------------- key names
 @pytest.mark.parametrize(
     "key, expected",

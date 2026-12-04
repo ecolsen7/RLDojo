@@ -104,3 +104,17 @@ def test_default_backend_comes_from_factory(monkeypatch):
     import input_management.keyboard_manager as km_mod
     monkeypatch.setattr(km_mod, "create_keyboard_backend", lambda: sentinel)
     assert KeyboardManager().keyboard is sentinel
+
+
+def test_rebind_records_letters_in_lowercase():
+    """So that Shift or Caps Lock during rebinding can't save "K" as a second binding beside "k"."""
+    factory = FakeListenerFactory()
+    km = KeyboardManager(XwaylandKeyboard(listener_factory=factory))
+    result = {}
+    t = threading.Thread(target=lambda: result.setdefault("key", km.wait_for_rebind(timeout=5)))
+    t.start()
+    while not factory.listeners:
+        threading.Event().wait(0.01)
+    factory.press(char("K"))
+    t.join(5)
+    assert result["key"] == "k"
