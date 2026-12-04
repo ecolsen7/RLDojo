@@ -30,9 +30,9 @@ class CustomHotkeyManager:
     Users can bind both controller inputs and keyboard inputs to actions.
     """
     
-    def __init__(self):
+    def __init__(self, keyboard_backend=None):
         self.controller_manager = ControllerManager()
-        self.keyboard_manager = KeyboardManager()
+        self.keyboard_manager = KeyboardManager(keyboard_backend)
         self.controller_manager.start()
         
         # Map from action to list of bindings (e.g., {"reset_scenario": ["A", "R", "Start"]})

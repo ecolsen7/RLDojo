@@ -1,14 +1,16 @@
 
 import threading
-import keyboard as kb
+
+from .keyboard_backend import create_keyboard_backend
 
 
 class KeyboardManager:
-    """Manages keyboard input using the keyboard library"""
+    """Manages keyboard input through an injected keyboard API (see keyboard_backend)"""
     
     KEYBOARD_PREFIX = ""  # To separate keyboard hotkeys from other hotkeys (e.g., joystick A vs keyboard A)
     
-    def __init__(self):
+    def __init__(self, keyboard_backend=None):
+        self.keyboard = keyboard_backend if keyboard_backend is not None else create_keyboard_backend()
         self.hotkeys = {}
         self.keyboard_hooks = {}  # Map from hotkey name to hook object
         self.initialized = True
@@ -35,7 +37,7 @@ class KeyboardManager:
         # Remove existing hotkey if it exists
         if hotkey in self.keyboard_hooks:
             try:
-                kb.remove_hotkey(self.keyboard_hooks[hotkey])
+                self.keyboard.remove_hotkey(self.keyboard_hooks[hotkey])
             except:
                 pass
             del self.keyboard_hooks[hotkey]
@@ -45,7 +47,7 @@ class KeyboardManager:
         # Register with keyboard library
         key_name = hotkey[len(self.KEYBOARD_PREFIX):]  # Remove prefix
         try:
-            hook = kb.add_hotkey(key_name, callback, suppress=False)
+            hook = self.keyboard.add_hotkey(key_name, callback, suppress=False)
             self.keyboard_hooks[hotkey] = hook
             print(f"Registered keyboard hotkey: {key_name}")
             return True
@@ -60,7 +62,7 @@ class KeyboardManager:
         
         if hotkey in self.keyboard_hooks:
             try:
-                kb.remove_hotkey(self.keyboard_hooks[hotkey])
+                self.keyboard.remove_hotkey(self.keyboard_hooks[hotkey])
             except:
                 pass
             del self.keyboard_hooks[hotkey]
@@ -90,7 +92,7 @@ class KeyboardManager:
                     self.rebind_event.set()
         
         # Hook keyboard events temporarily
-        self.rebind_hook = kb.hook(on_key_event)
+        self.rebind_hook = self.keyboard.hook(on_key_event)
         
         try:
             print("Waiting for keyboard input...")
@@ -108,7 +110,7 @@ class KeyboardManager:
             # Unhook the temporary rebind hook
             if self.rebind_hook is not None:
                 try:
-                    kb.unhook(self.rebind_hook)
+                    self.keyboard.unhook(self.rebind_hook)
                 except:
                     pass
                 self.rebind_hook = None
@@ -117,8 +119,8 @@ class KeyboardManager:
         """Stop the keyboard manager and clean up"""
         for hotkey_name, hook in list(self.keyboard_hooks.items()):
             try:
-                kb.remove_hotkey(hook)
+                self.keyboard.remove_hotkey(hook)
             except:
                 pass
         self.keyboard_hooks.clear()
-        kb.unhook_all()
+        self.keyboard.unhook_all()
