@@ -1,5 +1,4 @@
 import numpy as np
-import keyboard
 import string
 
 from rlbot.flat import GamePacket, RespawnTimeMutator
@@ -10,6 +9,7 @@ from rlbot_flatbuffers.rlbot_flatbuffers import TextVAlign
 from scenario import CarStateModel, PhysicsModel, BallStateModel, Vec3, RotatorModel, ScenarioModel
 from input_management.hotkey_binding_menu import HotkeyBindingMenu
 from input_management.custom_hotkey_manager import CustomHotkeyManager, HotkeyAction
+from input_management.keyboard_backend import create_keyboard_backend
 # Import our new modular components
 from dojo_state import DojoState, GymMode, ScenarioPhase, RacePhase, CarIndex, CUSTOM_SELECTION_LIST, CUSTOM_MODES
 from game_modes import ScenarioMode, RaceMode
@@ -36,8 +36,13 @@ class Dojo(Script):
     - Menu system for easy configuration
     """
     
-    def __init__(self):
+    def __init__(self, keyboard_backend=None):
         super().__init__("SmoothRik/RLDojo")
+
+        # Keyboard API: the `keyboard` module on Windows, the Xwayland listener on Linux.
+        # Created in initialize() unless injected.
+        self.keyboard = keyboard_backend
+        self._cleaned_up = False
         
         # Initialize core components
         self.game_state = DojoState()
@@ -93,7 +98,9 @@ class Dojo(Script):
         self.scenario_mode.set_playlist_registry(self.playlist_registry)
 
         # Set up custom hotkey binding system
-        self.hotkey_manager = CustomHotkeyManager()
+        if self.keyboard is None:
+            self.keyboard = create_keyboard_backend()
+        self.hotkey_manager = CustomHotkeyManager(keyboard_backend=self.keyboard)
         self.hotkey_manager.load()  # Load all user defined bindings
         self._setup_custom_hotkey_handlers()
         self.hotkey_manager.register_bindings()
@@ -239,15 +246,15 @@ class Dojo(Script):
 
     def _setup_keyboard_handlers(self):
         """Set up all keyboard hotkeys"""
-        keyboard.add_hotkey('m', self._toggle_menu)
-        keyboard.add_hotkey('left', self._handle_left)
-        keyboard.add_hotkey('right', self._handle_right)
-        keyboard.add_hotkey('down', self._handle_down)
-        keyboard.add_hotkey('up', self._handle_up)
-        keyboard.add_hotkey('tab', self._handle_tab)
-        keyboard.add_hotkey('b', self._handle_back)
-        keyboard.add_hotkey('enter', self._enter_handler)
-        keyboard.add_hotkey('1', self._handle_custom_trial)
+        self.keyboard.add_hotkey('m', self._toggle_menu)
+        self.keyboard.add_hotkey('left', self._handle_left)
+        self.keyboard.add_hotkey('right', self._handle_right)
+        self.keyboard.add_hotkey('down', self._handle_down)
+        self.keyboard.add_hotkey('up', self._handle_up)
+        self.keyboard.add_hotkey('tab', self._handle_tab)
+        self.keyboard.add_hotkey('b', self._handle_back)
+        self.keyboard.add_hotkey('enter', self._enter_handler)
+        self.keyboard.add_hotkey('1', self._handle_custom_trial)
 
         # For all other letters, submit the letter as a text input
         for letter in string.ascii_lowercase:
@@ -258,13 +265,13 @@ class Dojo(Script):
         self._add_hotkey_with_arg('-', self._handle_text_input, '-')
         
         # Allow backspace in text input
-        keyboard.add_hotkey('backspace', self._handle_backspace)
+        self.keyboard.add_hotkey('backspace', self._handle_backspace)
         
     ### Keyboard handler utilities
     def _add_hotkey_with_arg(self, hotkey, function, function_args):
         def wrapper():
             function(function_args)
-        keyboard.add_hotkey(hotkey, wrapper)
+        self.keyboard.add_hotkey(hotkey, wrapper)
 
     ### Keyboard handlers
     def _enter_handler(self):
@@ -764,9 +771,17 @@ class Dojo(Script):
                 self.current_mode.cleanup()
             self.current_mode = self.scenario_mode
 
+    def retire(self):
+        """Called by rlbot when the script shuts down"""
+        self.cleanup()
+
     def cleanup(self):
-        """Clean up keyboard handlers"""
-        keyboard.unhook_all()
+        """Clean up keyboard handlers. Safe to call more than once."""
+        if self._cleaned_up:
+            return
+        self._cleaned_up = True
+        if self.keyboard is not None:
+            self.keyboard.unhook_all()
         if self.hotkey_manager:
             self.hotkey_manager.stop()
 

@@ -1,5 +1,7 @@
 numpy~=2.4.6
-keyboard~=0.13.5
+keyboard~=0.13.5; sys_platform == "win32"
+pynput~=1.8.2; sys_platform == "linux"
+python-xlib~=0.33; sys_platform == "linux"
 rlbot>=2.0.0b52
 pygame~=2.6.1
 pydantic~=2.13.4

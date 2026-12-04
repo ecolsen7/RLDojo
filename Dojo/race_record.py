@@ -1,6 +1,7 @@
 from typing import List, Dict, Optional
 from pydantic import BaseModel, Field, ValidationError
 import os
+import paths
 
 
 class RaceRecord(BaseModel):
@@ -21,8 +22,7 @@ class RaceRecords(BaseModel):
         return self.records[number_of_trials].time_to_finish
 
 def _get_records_base_path():
-    appdata_path = os.path.expandvars("%APPDATA%")
-    path = os.path.join(appdata_path, "RLDojo")
+    path = paths.get_data_dir()
     if not os.path.exists(path):
         os.makedirs(path)
     return path

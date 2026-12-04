@@ -7,6 +7,7 @@ custom playlists that persist between sessions.
 
 import json
 import os
+import paths
 from typing import List, Dict, Any, Optional, Tuple
 from playlist import Playlist, ScenarioConfig, PlaylistSettings, PlayerRole
 from scenario_gen import OffensiveMode, DefensiveMode
@@ -282,8 +283,7 @@ class CustomPlaylistManager:
     
 
 def _get_custom_playlists_path():
-    appdata_path = os.path.expandvars("%APPDATA%")
-    path = os.path.join(appdata_path, "RLDojo", "Playlists")
+    path = os.path.join(paths.get_data_dir(), "Playlists")
     if not os.path.exists(path):
         os.makedirs(path)
     return path
