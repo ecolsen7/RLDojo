@@ -67,6 +67,16 @@ To get RLDojo up and running:
 8. Hit `Launch Rocket League and start match`.
 9. Have fun!
 
+# Development
+RLDojo supports Python 3.11 to 3.13 and targets 3.13 (`Dojo/.python-version`). Python 3.10 can't install `rlbot`/`numpy`, and Python 3.14 has no `pygame` wheel yet.
+
+To run the tests from the repository root (on Windows, use `venv\Scripts\python` in place of `venv/bin/python`):
+```
+python -m venv venv
+venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
+venv/bin/python -m pytest -q
+```
+
 
 # How much does it cost?
 

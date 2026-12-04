@@ -1,5 +1,7 @@
 import os
 
+import paths
+
 from pydantic import BaseModel
 
 from scenario import ScenarioModel
@@ -49,8 +51,7 @@ def get_custom_scenarios():
 
 
 def _get_custom_scenarios_path():
-    appdata_path = os.path.expandvars("%APPDATA%")
-    path = os.path.join(appdata_path, "RLDojo", "Scenarios")
+    path = os.path.join(paths.get_data_dir(), "Scenarios")
     if not os.path.exists(path):
         os.makedirs(path)
     return path

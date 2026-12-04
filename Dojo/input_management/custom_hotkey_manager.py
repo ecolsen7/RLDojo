@@ -1,4 +1,5 @@
 import os
+import paths
 from enum import Enum
 from typing import Dict, List, Callable, Optional
 from pydantic import BaseModel, Field
@@ -282,8 +283,7 @@ class CustomHotkeyManager:
     
     def get_hotkey_config_path(self) -> str:
         """Get the path to the hotkey configuration file"""
-        appdata_path = os.path.expandvars("%APPDATA%")
-        config_dir = os.path.join(appdata_path, "RLDojo")
+        config_dir = paths.get_config_dir()
         os.makedirs(config_dir, exist_ok=True)
         return os.path.join(config_dir, "hotkey_bindings.json")
 
