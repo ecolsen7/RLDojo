@@ -1,0 +1,16 @@
+# Runs RLDojo from this source checkout on Linux, next to the botpack RLDojo (see docs/linux.md).
+# Core runs the command as `/bin/sh -c "..."` from this directory, so it must not contain
+# double quotes.
+[settings]
+agent_id = "local/RLDojo-linux-dev"
+name = "RLDojo Linux (Dev)"
+run_command_linux = "$HOME/.local/share/rldojo-dev/venv/bin/python -u dojo.py"
+logo_file = "logo.png"
+
+[details]
+developer = "SmoothRik"
+description = "RLDojo run from source on Linux. Requires: State Setting, Rendering, Scoring Rule mutator: Disabled."
+fun_fact = "Inspired by 50/50 Minigame."
+source_link = "https://github.com/ecolsen7/Dojo"
+language = "Python"
+tags = []

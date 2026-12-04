@@ -1,0 +1,28 @@
+# Tested Linux package set for running RLDojo from source on CPython 3.13 (see docs/linux.md).
+# Install with:  pip install --no-deps -r requirements-linux-dev.txt
+#
+# --no-deps leaves out evdev, which pynput declares but RLDojo never loads (it forces pynput's
+# X11 backend) and which would need a C compiler. Every other dependency must be listed here.
+annotated-types==0.8.0
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.10.9
+numpy==2.4.6
+packaging==26.4
+pillow==13.0.0
+psutil==7.2.2
+pydantic==2.13.5
+pydantic-core==2.46.5
+pygame==2.6.1
+pynput==1.8.2
+pyparsing==3.3.3
+python-dateutil==4.0.0
+python-xlib==0.33
+rlbot==2.0.0b58
+rlbot-flatbuffers==0.19.0
+six==1.17.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2026.6
